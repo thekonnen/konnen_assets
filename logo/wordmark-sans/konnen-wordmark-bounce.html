@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>konnen. — bolinha quicando</title>
+  <style>
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #fff; font: 14px sans-serif; color: #222; }
+    canvas { width: min(90vmin, 686px); height: auto; }
+    .ctl { display: flex; gap: .75rem; align-items: center; width: min(90vmin, 686px); }
+    #seek { flex: 1; }
+  </style>
+</head>
+<body>
+  <main>
+    <canvas id="scene" role="img" aria-label="Logo konnen. com a bolinha quicando sobre cada letra" width="686" height="686"></canvas>
+    <div class="ctl"><button id="play" disabled>Pausar</button><input id="seek" type="range" min="0" step="1" value="0" disabled aria-label="Tempo"></div>
+  </main>
+  <script src="konnen-wordmark-bounce.js"></script>
+  <script>
+    (async () => {
+      const canvas = document.getElementById('scene'), ctx = canvas.getContext('2d');
+      const seek = document.getElementById('seek'), play = document.getElementById('play');
+      const logo = await KonnenWordmarkBounce.load('konnen-wordmark-sans-color-square.png');
+      const PAUSE = 800; // pausa entre repetições
+      seek.max = logo.duration; seek.disabled = play.disabled = false;
+      const show = ms => {
+        ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, 686, 686);
+        logo.draw(ctx, 0, 0, 686, ms); seek.value = ms;
+      };
+      let playing = true, start = performance.now();
+      play.onclick = () => { playing = !playing; play.textContent = playing ? 'Pausar' : 'Tocar'; start = performance.now() - Number(seek.value); };
+      seek.oninput = () => { playing = false; play.textContent = 'Tocar'; show(Number(seek.value)); };
+      show(0);
+      (function tick(now) {
+        if (playing) show(((now - start) % (logo.duration + PAUSE)) > logo.duration ? logo.duration : (now - start) % (logo.duration + PAUSE));
+        requestAnimationFrame(tick);
+      })(performance.now());
+    })();
+  </script>
+</body>
+</html>
